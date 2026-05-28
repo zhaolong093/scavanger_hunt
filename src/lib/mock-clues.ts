@@ -11,38 +11,79 @@ export const MOCK_STATUS: GameStatus = {
 export const MOCK_CLUES: Record<number, Clue> = {
   1: {
     id: 1,
-    title: "FIRST BREATH",
+    title: "GO TOUCH GRASS",
     riddle:
-      "Where the day begins with steam and whispered names on paper cups, find the third tile from the door.",
-    location_hint: "They say those who look up never find what's below.",
-    flavor_text: "// transmission origin: unknown // signal stable",
-    media_type: "text",
+      "Giants stand where silence grows, while circles rest where no rain flows. Follow the path the branches keep, but do not trust what stands the deepest. Between the climb and shaded ground,the hidden signal waits unbound.",
+    location_hint: "It's so easy, u guys dun need a hint for this one :P",
+    flavor_text: "// tranmission dun give u fk about this clue",
+    media_type: "image",
+    media_url: "/images/clue-1-grass-layout.svg",
+    passcode: "REMISTHEIMP"
   },
   2: {
+    
     id: 2,
-    title: "PAPER GHOSTS",
-    riddle:
-      "Between two thousand silent voices, a number repeats on every floor. Find the one that does not belong.",
-    location_hint: "Spines remember. Pages forget. Look for the misshelved.",
-    flavor_text: "// 04:13 — the library breathes",
+    title: "yrerbiL",
+    riddle: `The tower curves yet never breaks,
+              guarding thoughts no silence shakes.
+              Among the shelves where systems sleep,
+              two fractured marks are hidden deep.
+
+              One rests beside forgotten magic,
+              where ancient knowledge turns cryptic.
+              The other waits where coded minds
+              stack their worlds in ordered lines.
+
+              Alone, they mean almost nothing.
+              Together, they reveal the path upward.`,
+    location_hint: `DB-L6-6.3-P-CB21. The name is a clue, but not the only one.
+                   VAV-CB02-06-14`,
+    flavor_text: "// 404 — the library breathes",
     media_type: "text",
+    passcode: "LIBRARY"
   },
   3: {
     id: 3,
-    title: "THE QUIET CORNER",
+    title: "THE FORGOTTEN VALLEY",
     riddle:
-      "Sit where the architect forgot a window. Count the bricks above your head. The answer is older than you.",
-    location_hint: "South wing. Stairwell B. Don't take the elevator.",
+      `Between two giants sleeps a wound unseen,
+      where light falls thin and echoes intervene.
+      One tower teaches numbers to rise,
+      the other bends truth through mirrored skies.
+
+      Yet neither guards what you now seek.
+      Descend where forgotten pathways breathe,
+      where footsteps vanish underneath.
+
+      The valley was never built to be found —
+      only crossed by those who look down.
+
+      Search where the city hides its pause,
+      between concrete veins and silent walls.
+
+      There, beneath the space both towers ignore,
+      the next truth waits beneath the floor.`,
+    location_hint: `Not every path belongs to a building.
+                    Some places exist only between them..`,
     flavor_text: "// observed: yes — flagged: no",
     media_type: "text",
+    passcode: "QUIET"
   },
   4: {
     id: 4,
-    title: "VENDING MACHINE PSALMS",
-    riddle: "The machine that takes more than it gives. Press the slot that costs nothing.",
-    location_hint: "Coins are a distraction. The button knows.",
-    flavor_text: "// snack protocol engaged",
+    title: "THE FALSE FRONT",
+    riddle: `The walls scream louder than the people here,
+              layered with promises, events, and forgotten names. 
+
+              Signals hide beside other signals,
+              drowning safely inside the noise.
+ 
+              Many will search what stands alone.
+              Few will question what hides among copies.`,
+    location_hint: `Blame this on DUY, He's know what he's doing. B1` ,
+    flavor_text: "// Macdonald's, but not really",
     media_type: "text",
+    passcode: "SNACK"
   },
   5: {
     id: 5,
@@ -51,6 +92,7 @@ export const MOCK_CLUES: Record<number, Clue> = {
     location_hint: "Wait for the silence between arrivals.",
     flavor_text: "// timetable corrupted",
     media_type: "text",
+    passcode: "BUS"
   },
   6: {
     id: 6,
@@ -59,6 +101,7 @@ export const MOCK_CLUES: Record<number, Clue> = {
     location_hint: "Acoustics building. Studio 2. The door is rarely closed.",
     flavor_text: "// resonance: 432 Hz",
     media_type: "text",
+    passcode: "ECHO"
   },
   7: {
     id: 7,
@@ -67,6 +110,7 @@ export const MOCK_CLUES: Record<number, Clue> = {
     location_hint: "Bring nothing. Leave nothing. The grass remembers your weight.",
     flavor_text: "// botanical archive: redacted",
     media_type: "text",
+    passcode: "GARDEN"
   },
   8: {
     id: 8,
@@ -75,6 +119,7 @@ export const MOCK_CLUES: Record<number, Clue> = {
     location_hint: "Trust the draft, not the signs.",
     flavor_text: "// architectural anomaly detected",
     media_type: "text",
+    passcode: "LONG"
   },
   9: {
     id: 9,
@@ -83,16 +128,32 @@ export const MOCK_CLUES: Record<number, Clue> = {
     location_hint: "Maintenance level. You shouldn't be here. That's the point.",
     flavor_text: "// breach: tolerated",
     media_type: "text",
+    passcode: "STAIRS"
   },
   10: {
     id: 10,
-    title: "THE LAST KNOWN SIGNAL",
-    riddle:
-      "Where everything started, look again. The first place you stood. Something has changed since you left.",
-    location_hint: "Return to the beginning. You'll know it when you see it.",
-    flavor_text: "// final fragment loaded",
+    title: "THERE'S AN IMPOSTER AMONG U!",
+    riddle: `Every 10 mintues, one of U will die and cannot use their ghost vote,
+        Pick the right one to get to the final clues
+        Information already provided at the beginning and during the HUNT!!`,
+    location_hint: "1 IMP, 1 Scarlet Women",
+    flavor_text: "// COME BACK TO THE SPACE!! I told u this game is about memory. Not just finding clues, but remembering them. ",
     media_type: "text",
+    passcode: "SIGNAL"
   },
+  11: {
+    id: 11,
+    title: "ONE PIECE",
+    riddle: `10 clues, only 4 clues are real that unlock this clue,
+
+            Two numbers dividied, yet never apart,
+            One watches. One Follows`,
+    location_hint: "I told u this game is about memory. Not just finding clues, but remembering them.",
+    flavor_text: "// Earlier clues were never fully solved. It's a plus code ",
+    media_type: "text",
+    passcode: "3469"
+  },
+  
 };
 
 export const MOCK_FINALE: FinaleData = {

@@ -11,20 +11,20 @@ export function ClueCard({ clue }: ClueCardProps) {
     <div className="fade-in space-y-5">
       <GlitchText text={clue.title} intensity="medium" className="text-3xl sm:text-4xl" />
 
-      <div className="border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-7">
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--accent)]">
           // transmission
         </p>
-        <div className="mt-3 text-base leading-relaxed text-[var(--text)]">
-          <TypewriterText text={clue.riddle} speed={22} delay={300} />
-        </div>
+          <div className="mt-3 whitespace-pre-line text-base leading-8 tracking-normal text-[var(--text)]">
+            <TypewriterText text={clue.riddle} speed={22} delay={300} />
+          </div>
       </div>
 
       {clue.media_type === "image" && clue.media_url && (
         <img
           src={clue.media_url}
           alt=""
-          className="w-full border border-[var(--border)] grayscale contrast-125"
+          className="w-full border border-[var(--border)]"
           loading="lazy"
         />
       )}

@@ -6,19 +6,19 @@ import { ClueCard } from "../components/ui/ClueCard";
 import { HintReveal } from "../components/ui/HintReveal";
 import { NeonButton } from "../components/ui/NeonButton";
 import { ProgressDots } from "../components/ui/ProgressDots";
-import { ScanConfirm } from "../components/ui/ScanConfirm";
 import { useClue } from "../hooks/useClue";
 import { recordClueCompleted, unlockClue } from "../lib/api";
 import { TOTAL_CLUES } from "../lib/mock-clues";
+import { canAccessClue } from "../lib/progress";
 
-const searchSchema = z.object({
-  scan: z.string().optional(),
-});
+const searchSchema = z.object({});
 
 export const Route = createFileRoute("/clue/$id")({
   component: CluePage,
   validateSearch: searchSchema,
 });
+
+type AccessState = "checking" | "allowed" | "denied";
 
 function CluePage() {
   const { id } = Route.useParams();
@@ -28,27 +28,64 @@ function CluePage() {
 
   const { data: clue, isLoading } = useClue(clueId);
 
-  const [showScan, setShowScan] = useState(Boolean(search.scan));
-  const [unlocked, setUnlocked] = useState(!search.scan);
+  const [access, setAccess] = useState<AccessState>("checking");
   const [unlocking, setUnlocking] = useState(false);
   const [shake, setShake] = useState(false);
+  const [passcode, setPasscode] = useState("");
+  const [passcodeError, setPasscodeError] = useState(false);
+  const [passcodeSubmitting, setPasscodeSubmitting] = useState(false);
 
   useEffect(() => {
-    // Once scan ripple completes, content is "unlocked" for the user
-    if (!search.scan) setUnlocked(true);
-  }, [search.scan]);
+    setPasscode("");
+    setPasscodeError(false);
+    setPasscodeSubmitting(false);
+  }, [clueId]);
+  // ── Access gate ──────────────────────────────────────────────────────
+  useEffect(() => {
+    if (Number.isNaN(clueId) || clueId < 1) {
+      setAccess("denied");
+      return;
+    }
+    canAccessClue(clueId).then((allowed) => {
+      setAccess(allowed ? "allowed" : "denied");
+    });
+  }, [clueId]);
 
-  if (Number.isNaN(clueId) || clueId < 1) {
+  // ── Render: still checking ───────────────────────────────────────────
+  if (access === "checking") {
     return (
       <PageWrapper>
-        <CorruptedSignal onShake={() => setShake(true)} shake={shake} />
+        <div className="flex flex-1 items-center justify-center">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-[var(--text-muted)] animate-pulse">
+            // verifying signal…
+          </p>
+        </div>
       </PageWrapper>
     );
   }
 
-  async function handleFound() {
-    if (!clue) return;
-    setUnlocking(true);
+  // ── Render: blocked ──────────────────────────────────────────────────
+  if (access === "denied") {
+    return (
+      <PageWrapper>
+        <LockedSignal clueId={clueId} />
+      </PageWrapper>
+    );
+  }
+
+  // ── Render: allowed ──────────────────────────────────────────────────
+
+  async function handlePasscode() {
+    if (!clue || !clue.passcode || passcodeSubmitting) return;
+    setPasscodeSubmitting(true);
+    const { submitPasscode } = await import("../lib/progress");
+    const ok = await submitPasscode(clue.id, passcode, clue.passcode);
+    if (!ok) {
+      setPasscodeError(true);
+      setPasscodeSubmitting(false);
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      return;
+    }
     recordClueCompleted(clue.id);
     const res = await unlockClue(clue.id);
     setTimeout(() => {
@@ -62,8 +99,6 @@ function CluePage() {
 
   return (
     <PageWrapper>
-      {showScan && <ScanConfirm onDone={() => setShowScan(false)} />}
-
       {/* Top bar */}
       <div className="flex items-center justify-between">
         <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--text-muted)]">
@@ -87,19 +122,46 @@ function CluePage() {
       </div>
 
       {/* Footer instruction + CTA */}
-      <div className="mt-8 space-y-4">
+<div className="mt-8 space-y-3">
         <div className="border-t border-dashed border-[var(--border)] pt-4 text-center font-mono text-xs uppercase tracking-[0.25em] text-[var(--text-muted)]">
-          scan qr at location to unlock next clue
+          enter the code found at the location
         </div>
-        {unlocked && (
-          <NeonButton onClick={handleFound} loading={unlocking}>
-            {clueId >= TOTAL_CLUES ? "I FOUND IT — FINAL →" : "I FOUND IT →"}
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={passcode}
+            onChange={(e) => { setPasscode(e.target.value); setPasscodeError(false); }}
+            onKeyDown={(e) => { if (e.key === "Enter") handlePasscode(); }}
+            placeholder="_ _ _ _ _"
+            maxLength={20}
+            className={[
+              "flex-1 bg-[var(--surface)] border px-4 py-3",
+              "font-mono text-sm uppercase tracking-[0.3em] text-[var(--text)]",
+              "placeholder:text-[var(--text-muted)] outline-none",
+              "transition-colors duration-200",
+              passcodeError
+                ? "border-[var(--danger)] text-[var(--danger)]"
+                : "border-[var(--border)] focus:border-[var(--accent)]",
+            ].join(" ")}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+          <NeonButton onClick={handlePasscode} loading={passcodeSubmitting}>
+            ↵
           </NeonButton>
+        </div>
+        {passcodeError && (
+          <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--danger)] animate-pulse">
+            &gt; signal rejected. try again.
+          </p>
         )}
       </div>
     </PageWrapper>
   );
 }
+
+// ── Sub-components ────────────────────────────────────────────────────
 
 function LoadingState() {
   return (
@@ -113,18 +175,24 @@ function LoadingState() {
   );
 }
 
-function CorruptedSignal({ onShake, shake }: { onShake: () => void; shake: boolean }) {
-  useEffect(() => {
-    onShake();
-    const t = setTimeout(onShake, 1500);
-    return () => clearTimeout(t);
-  }, [onShake]);
+function LockedSignal({ clueId }: { clueId: number }) {
   return (
-    <div className={`mt-10 ${shake ? "shake" : ""}`}>
+    <div className="flex flex-1 flex-col justify-center">
       <div className="terminal danger">
-        <div>&gt; ERROR_404: signal corrupted</div>
-        <div>&gt; this transmission has been lost.</div>
-        <div>&gt; keep moving.</div>
+        <div>&gt; ACCESS_DENIED: signal not yet earned</div>
+        <div>&gt; clue_{String(clueId).padStart(2, "0")} is locked.</div>
+        <div>&gt; you must solve the previous clue first.</div>
+        <div className="mt-2 text-[var(--text-muted)]">
+          &gt; follow the hunt in order. no shortcuts.
+        </div>
+      </div>
+      <div className="mt-8">
+        <NeonButton
+          variant="ghost"
+          onClick={() => (window.location.href = "/")}
+        >
+          ← return to start
+        </NeonButton>
       </div>
     </div>
   );

@@ -20,11 +20,13 @@ function Landing() {
     getGameStatus().then(setStatus);
   }, []);
 
-  function begin() {
+  async function begin() {
     setConnecting(true);
-    resetSession();
-    startSessionIfNeeded();
-    setTimeout(() => navigate({ to: "/clue/$id", params: { id: "1" } }), 1500);
+    resetSession();                  // wipe old session
+    await new Promise(r => setTimeout(r, 50));  // let localStorage writes settle
+    await startSessionIfNeeded();   // grant start token
+    await new Promise(r => setTimeout(r, 1500)); // animation delay
+    navigate({ to: "/clue/$id", params: { id: "1" } });
   }
 
   return (
@@ -69,9 +71,6 @@ function Landing() {
           <NeonButton onClick={begin} loading={connecting} pulse>
             {connecting ? "connecting" : "BEGIN HUNT"}
           </NeonButton>
-          <p className="text-center font-mono text-[10px] uppercase tracking-[0.4em] text-[var(--text-muted)]">
-            powered by loveable ai
-          </p>
         </div>
       </div>
     </PageWrapper>

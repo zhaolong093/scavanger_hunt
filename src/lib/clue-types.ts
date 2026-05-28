@@ -13,6 +13,7 @@ export interface Clue {
   media_type: "text" | "image" | "audio";
   media_url?: string;
   is_decoy?: boolean;
+  passcode?: string;
 }
 
 export interface UnlockResponse {

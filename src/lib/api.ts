@@ -21,6 +21,7 @@ import {
   MOCK_STATUS,
   MOCK_UNLOCK,
 } from "./mock-clues";
+import { grantStartToken } from "./progress";
 
 const BASE = (import.meta as any).env?.VITE_API_BASE_URL as string | undefined;
 
@@ -105,8 +106,9 @@ function writeSession(s: LocalSession) {
   }
 }
 
-export function startSessionIfNeeded() {
+export async function startSessionIfNeeded() {
   readSession();
+  await grantStartToken();
 }
 
 export function recordClueCompleted(id: number) {

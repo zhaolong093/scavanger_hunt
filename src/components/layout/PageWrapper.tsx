@@ -13,7 +13,7 @@ export function PageWrapper({ children, className }: PageWrapperProps) {
     <div className={cn("relative min-h-[100dvh] w-full overflow-hidden", className)}>
       <AmbientBackground />
       <ScanlineOverlay />
-      <main className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-md flex-col px-5 py-8">
+      <main className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col px-5 py-8">
         {children}
       </main>
     </div>
